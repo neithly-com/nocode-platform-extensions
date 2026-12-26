@@ -6,9 +6,11 @@
       "op": "files",
       "paths": [
         "data/permissions.json",
+        "data/scenarios.json",
         "locales/en.json",
         "locales/fr.json",
         "permissions.document.json",
+        "scenarios.document.json",
         "screens/matrix.screen.json",
         "src/access.provider.ts",
         "src/access.ts",

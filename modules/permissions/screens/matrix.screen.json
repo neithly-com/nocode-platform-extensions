@@ -619,6 +619,10 @@
                 "path": "profiles",
                 "key": "id",
                 "title": "name"
+              },
+              "scenarios": {
+                "document": "scenarios.json",
+                "path": "scenarios"
               }
             }
           ]
