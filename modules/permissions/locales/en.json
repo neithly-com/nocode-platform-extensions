@@ -17,7 +17,7 @@
   },
   "legend": {
     "none": "Dotted: no rule, the profiles decide.",
-    "denied": "Struck: refused by the role, whatever the profiles say."
+    "denied": "Red: refused by the role, whatever the profiles say."
   },
   "tabs": {
     "label": "Sections",
@@ -32,13 +32,11 @@
     "add": "Add a role",
     "new": "New role",
     "intro": "A role gives or takes back only the roles under it. The default role stands apart: whoever can give a role can move a person to and from it.",
-    "bypasses": "Passes every rule"
+    "bypasses": "Passes every rule",
+    "default": "By default"
   },
   "preview": {
-    "intro": "The strongest right each role has on each table: from nothing to delete. Change a right in the Rights tab.",
-    "person": "A person",
-    "personPlaceholder": "Search for a person",
-    "simulation": "What this person can do"
+    "intro": "The strongest right each role has on each table: from nothing to delete. Change a right in the Rights tab."
   },
   "heat": {
     "none": "No right",

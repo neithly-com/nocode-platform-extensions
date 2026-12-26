@@ -17,7 +17,7 @@
   },
   "legend": {
     "none": "Pointillé : aucune règle, les profils décident.",
-    "denied": "Barré : refusé par le rôle, quoi que disent les profils."
+    "denied": "Rouge : refusé par le rôle, quoi que disent les profils."
   },
   "tabs": {
     "label": "Sections",
@@ -32,13 +32,11 @@
     "add": "Ajouter un rôle",
     "new": "Nouveau rôle",
     "intro": "Un rôle ne donne et ne retire que les rôles placés sous lui. Le rôle par défaut est à part : qui peut donner un rôle peut y déplacer une personne, ou l’en sortir.",
-    "bypasses": "Passe outre toutes les règles"
+    "bypasses": "Passe outre toutes les règles",
+    "default": "Par défaut"
   },
   "preview": {
-    "intro": "Le droit le plus fort de chaque rôle sur chaque table, de rien jusqu'à supprimer. Pour changer un droit, passez par l'onglet Droits.",
-    "person": "Une personne",
-    "personPlaceholder": "Chercher une personne",
-    "simulation": "Ce que cette personne peut faire"
+    "intro": "Le droit le plus fort de chaque rôle sur chaque table, de rien jusqu'à supprimer. Pour changer un droit, passez par l'onglet Droits."
   },
   "heat": {
     "none": "Aucun droit",
