@@ -12,6 +12,12 @@
       ]
     },
     {
+      "op": "dependency",
+      "catalog": {
+        "nodemailer": "^11.1.0"
+      }
+    },
+    {
       "op": "env",
       "name": "SMTP_HOST"
     },
