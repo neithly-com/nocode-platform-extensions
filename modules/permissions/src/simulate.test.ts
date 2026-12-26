@@ -152,3 +152,55 @@ test("profiles chosen with a service that cannot answer for chosen profiles: sti
   const { rows } = await simulatePermissions(parse(base), services, { role: "r_mgr", profiles: ["p_seller"] });
   assert.equal(row(rows, "orders").actions.create, "depends");
 });
+
+test("nobody chosen: Scope says which scope narrows each action, and an open scope is just yes", async () => {
+  const kinds = { read: "group", create: "all", update: "own", delete: "none" } as const;
+  const services = { scope: { scopeOf: async () => ({ kind: "all" as const }), scopeKindOf: async (q: { action: keyof typeof kinds }) => kinds[q.action] } };
+  const full = { ...base, rules: { orders: { r_mgr: { read: "granted", create: "granted", update: "granted", delete: "granted" } } } };
+  const { rows } = await simulatePermissions(parse({ ...full, scoped: true }), services, { role: "r_mgr", profiles: [] }, counterOf());
+  const orders = row(rows, "orders");
+  assert.deepEqual(orders.actions, { read: "depends", create: "yes", update: "depends", delete: "no" });
+  assert.deepEqual(orders.scopes, { read: "group", update: "own" });
+  // The rows of the read are not known without a group, but the total is.
+  assert.deepEqual([orders.count, orders.visible, orders.total], ["depends", null, 340]);
+});
+
+test("a group chosen: the rows of the group are exact, the members' own rows are at most", async () => {
+  const full = { ...base, rules: { orders: { r_mgr: { read: "granted", update: "granted" } } } };
+  const answers = [
+    { kind: "group" as const, column: "team_id", groups: ["g1"] },
+    { kind: "members" as const, column: "owner_id", userIds: ["u1", "u2"] },
+  ];
+  for (const [at, [count, kind]] of [["group", "exact"], ["own", "at-most"]].entries() as unknown as [number, [string, string]][]) {
+    const asked: unknown[] = [];
+    const services = {
+      scope: {
+        scopeOf: async () => ({ kind: "all" as const }),
+        scopeKindOf: async () => (count as "group" | "own"),
+        scopeOfGroup: async () => answers[at]!,
+      },
+    };
+    const { rows } = await simulatePermissions(
+      parse({ ...full, scoped: true }),
+      services,
+      { role: "r_mgr", profiles: [], group: "g1" },
+      counterOf((table, scope) => {
+        asked.push([table, scope]);
+        return 25;
+      }),
+    );
+    const orders = row(rows, "orders");
+    assert.deepEqual([orders.count, orders.visible, orders.total], [kind, 25, 340]);
+    // With a group chosen the actions are yes or no, never "depends", and no mark is needed.
+    assert.equal(orders.actions.update, "yes");
+    assert.equal(orders.scopes, undefined);
+    assert.deepEqual(asked[0], ["orders", { kind: "group", column: at === 0 ? "team_id" : "owner_id", groups: at === 0 ? ["g1"] : ["u1", "u2"] }]);
+  }
+});
+
+test("a group chosen with a Scope that cannot say: the total, and no count of the rows", async () => {
+  const full = { ...base, rules: { orders: { r_mgr: { read: "granted" } } } };
+  const services = { scope: { scopeOf: async () => ({ kind: "all" as const }), scopeKindOf: async () => "group" as const } };
+  const { rows } = await simulatePermissions(parse({ ...full, scoped: true }), services, { role: "r_mgr", profiles: [], group: "g1" }, counterOf());
+  assert.deepEqual([row(rows, "orders").count, row(rows, "orders").visible, row(rows, "orders").total], ["depends", null, 340]);
+});

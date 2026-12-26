@@ -47,6 +47,8 @@
   },
   "simulation": {
     "intro": "Choisissez un rôle et des profils : les lignes que chacun verrait, comptées sur Dev, sans rien modifier.",
-    "title": "Ce que ce rôle et ces profils peuvent faire"
+    "title": "Ce que ce rôle et ces profils peuvent faire",
+    "person": "Utilisateur",
+    "group": "Groupe"
   }
 }

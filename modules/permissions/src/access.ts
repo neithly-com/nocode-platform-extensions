@@ -36,6 +36,34 @@ export type Services = {
     }): Promise<{ granted: boolean; profileIds: string[] }>;
   };
   scope?: {
+    /**
+     * For the simulation with nobody chosen: which scope narrows an action for a role and some
+     * profiles chosen by hand, `all` or `none` when none does. A Scope older than this has no
+     * such answer, and the simulation then leaves the scope unsaid.
+     */
+    scopeKindOf?(question: {
+      roleId: string;
+      profileIds: string[];
+      table: string;
+      action: Action;
+    }): Promise<"all" | "group" | "own" | "none">;
+    /**
+     * For the simulation of a group: the rows the members of the group reach for an action. `group`
+     * is exact (the rows of the group, its levels as the rule says); `members` is the most the
+     * members' own rows could be: the rows whose owner column holds one of `userIds`.
+     */
+    scopeOfGroup?(question: {
+      groupId: string;
+      roleId: string;
+      profileIds: string[];
+      table: string;
+      action: Action;
+    }): Promise<
+      | { kind: "all" }
+      | { kind: "none" }
+      | { kind: "group"; column: string; groups: string[] }
+      | { kind: "members"; column: string; userIds: string[] }
+    >;
     scopeOf(question: {
       userId: string;
       roleId: string;

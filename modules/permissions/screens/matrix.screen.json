@@ -581,6 +581,31 @@
               "scenarios": {
                 "document": "scenarios.json",
                 "path": "scenarios"
+              },
+              "choose": {
+                "person": {
+                  "label": {
+                    "key": "simulation.person"
+                  },
+                  "rows": {
+                    "table": "auth_users",
+                    "label": "name",
+                    "value": "id"
+                  }
+                },
+                "group": {
+                  "when": {
+                    "extension": "neithly-com--scope"
+                  },
+                  "label": {
+                    "key": "simulation.group"
+                  },
+                  "rows": {
+                    "table": "scope_groups",
+                    "label": "name",
+                    "value": "id"
+                  }
+                }
               }
             }
           ]

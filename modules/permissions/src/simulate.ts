@@ -1,11 +1,15 @@
 import { type Access, accessSafely, type Scope, type Services } from "./access";
 import { ACTIONS, ADMIN_ID, type Action, type Permissions } from "./permissions-file";
 
-/** What the simulation of the tool asks (`api.simulation@1`): a role, some profiles, maybe a person. */
+/**
+ * What the simulation of the tool asks (`api.simulation@1`): a role, some profiles, and maybe one
+ * person or one group (the rows of its members count), never both.
+ */
 export interface SimulationInput {
   role: string;
   profiles: string[];
   person?: string | undefined;
+  group?: string | undefined;
 }
 
 type Answer = "yes" | "no" | "depends";
@@ -22,11 +26,13 @@ export interface RowCounter {
 /** The part of an answer the console draws for a table (the closed schema of the tool cuts the rest). */
 export interface SimulatedRow {
   table: string;
-  count: "exact" | "too-long" | "depends";
+  count: "exact" | "too-long" | "depends" | "at-most";
   visible: number | null;
   total: number | null;
   actions: Record<Action, Answer>;
   from?: Partial<Record<Action, string>>;
+  /** The scope that narrows an action when nobody is chosen: the console draws its mark. */
+  scopes?: Partial<Record<Action, "group" | "own">>;
   refused?: Action[];
 }
 
@@ -59,8 +65,10 @@ export async function simulatePermissions(
   for (const table of file.tables) {
     const actions = {} as Record<Action, Answer>;
     const from: Partial<Record<Action, string>> = {};
+    const scopes: Partial<Record<Action, "group" | "own">> = {};
     const refused: Action[] = [];
     let reach: Scope | "depends" = "depends";
+    let atMost = false;
     for (const action of ACTIONS) {
       const verdict = file.rules[table]?.[role.id]?.[action];
       if (verdict === "denied") refused.push(action);
@@ -81,19 +89,48 @@ export async function simulatePermissions(
       const couldDepend =
         !role.bypass && file.tables.includes(table) && verdict === undefined && input.profiles.length > 0;
       const scoped = file.scoped && !role.bypass && file.tables.includes(table);
+      // Whether the rules open the action, before the scope says which rows: `undefined` when
+      // the profiles chosen by hand cannot be asked.
+      let granted: boolean | undefined;
       if (access.allowed) {
-        actions[action] = scoped ? "depends" : "yes";
+        granted = true;
       } else if (!couldDepend) {
-        actions[action] = "no";
+        granted = false;
       } else {
         const asked = await profilesGrant(services, input.profiles, role.id, table, action);
-        actions[action] = asked === undefined ? "depends" : asked.granted ? (scoped ? "depends" : "yes") : "no";
+        granted = asked?.granted;
         if (asked?.granted) from[action] = asked.profileIds[0] ?? input.profiles[0] ?? "role";
       }
       if (access.allowed && !access.bypass) from[action] = "role";
-      if (action === "read") reach = actions.read === "depends" ? "depends" : actions.read === "yes" ? (access.allowed ? access.scope : { kind: "all" }) : { kind: "none" };
+      if (granted === false) {
+        actions[action] = "no";
+      } else if (granted === undefined) {
+        actions[action] = "depends";
+      } else if (!scoped) {
+        actions[action] = "yes";
+      } else {
+        // Open, and narrowed by Scope: nobody chosen says which scope; a group chosen says the rows.
+        const kind = await scopeKind(services, input.profiles, role.id, table, action);
+        if (kind === "all") actions[action] = "yes";
+        else if (kind === "none") actions[action] = "no";
+        else if (input.group !== undefined) actions[action] = "yes";
+        else {
+          actions[action] = "depends";
+          if (kind !== undefined) scopes[action] = kind;
+        }
+      }
+      if (action === "read") {
+        if (actions.read === "no") reach = { kind: "none" };
+        else if (actions.read === "yes" && !scoped) reach = access.allowed ? access.scope : { kind: "all" };
+        else if (actions.read === "yes" && input.group === undefined) reach = { kind: "all" };
+        else if (actions.read === "yes" && input.group !== undefined) {
+          const rows = await groupReach(services, input.group, input.profiles, role.id, table);
+          reach = rows?.scope ?? "depends";
+          atMost = rows?.atMost ?? false;
+        } else reach = "depends";
+      }
     }
-    const counted = counter ? await countRows(counter, table, reach) : undefined;
+    const counted = counter ? await countRows(counter, table, reach, atMost) : undefined;
     rows.push({
       table,
       count: counted?.count ?? "depends",
@@ -101,6 +138,7 @@ export async function simulatePermissions(
       total: counted?.total ?? null,
       actions,
       ...(Object.keys(from).length > 0 ? { from } : {}),
+      ...(Object.keys(scopes).length > 0 ? { scopes } : {}),
       ...(refused.length > 0 ? { refused } : {}),
     });
   }
@@ -108,16 +146,49 @@ export async function simulatePermissions(
 }
 
 /** The rows of a table and the rows a read reaches; `depends` keeps the total and says nothing of the rest. */
-async function countRows(counter: RowCounter, table: string, reach: Scope | "depends") {
+async function countRows(counter: RowCounter, table: string, reach: Scope | "depends", atMost = false) {
   const total = await counter.total(table);
   if (total === null) return { count: "too-long" as const, visible: null, total: null };
   if (reach === "depends") return { count: "depends" as const, visible: null, total };
   if (reach.kind === "all") return { count: "exact" as const, visible: total, total };
   if (reach.kind === "none") return { count: "exact" as const, visible: 0, total };
   const visible = await counter.visible(table, reach);
-  return visible === null
-    ? { count: "too-long" as const, visible: null, total }
-    : { count: "exact" as const, visible, total };
+  if (visible === null) return { count: "too-long" as const, visible: null, total };
+  return { count: atMost ? ("at-most" as const) : ("exact" as const), visible, total };
+}
+
+/**
+ * Which scope narrows an action for a role and some profiles chosen by hand (`all`, `group`, `own`,
+ * `none`), asked of Scope. `undefined` when Scope cannot say: it is then left unsaid.
+ */
+async function scopeKind(services: Services, profileIds: string[], roleId: string, table: string, action: Action) {
+  const ask = services.scope?.scopeKindOf;
+  if (ask === undefined) return undefined;
+  try {
+    return await ask.call(services.scope, { roleId, profileIds, table, action });
+  } catch (error) {
+    console.error(`Permissions: Scope could not be asked for the simulation: ${String(error)}`);
+    return "none" as const;
+  }
+}
+
+/**
+ * The rows the members of a group reach with a read, asked of Scope: exact where the rule is the
+ * group's, `atMost` where it is the members' own rows. `undefined` when Scope cannot say.
+ */
+async function groupReach(services: Services, groupId: string, profileIds: string[], roleId: string, table: string) {
+  const ask = services.scope?.scopeOfGroup;
+  if (ask === undefined) return undefined;
+  try {
+    const found = await ask.call(services.scope, { groupId, roleId, profileIds, table, action: "read" });
+    if (found.kind === "members") {
+      return { scope: { kind: "group", column: found.column, groups: found.userIds } as Scope, atMost: true };
+    }
+    return { scope: found as Scope, atMost: false };
+  } catch (error) {
+    console.error(`Permissions: Scope could not be asked for the simulation: ${String(error)}`);
+    return { scope: { kind: "none" } as Scope, atMost: false };
+  }
 }
 
 /**
