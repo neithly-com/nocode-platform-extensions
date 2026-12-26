@@ -16,6 +16,8 @@ import { scopeUserGroups } from "../src/user-groups.table.ts";
 import { groupAdmin, TreeRefused } from "../src/group-admin.ts";
 import { missingIndexes, warnMissingIndexes } from "../src/index-check.ts";
 import type { Action, Question } from "../src/resolve.ts";
+import { decideForGroup, kindOf } from "../src/resolve.ts";
+import { drizzleStore } from "../src/drizzle-store.ts";
 import { rowInDecisionByName } from "../src/in-scope.ts";
 import { conditionOf, filterServiceFor, resolverFor, rowInDecision, valuesInDecision } from "../src/scope.ts";
 import { decide as decideRight, type RoleVerdict } from "../../profiles/src/decide.ts";
@@ -447,4 +449,24 @@ test("the warning at start names a big table with no index, and never throws", a
   // The test tables are small: nothing to say, and no error either.
   assert.deepEqual(messages, []);
   await assert.doesNotReject(warnMissingIndexes({} as never, bigOnly, () => {}));
+});
+
+test("simulation: a group reaches exactly the rows its members reach, over real rows", async () => {
+  const store = drizzleStore(db as never, settings);
+  // Manager: group+1 (the group and one level below). cat is alone in North.
+  const byPerson = await titlesOf(conditionOf(orders, await resolve(question("cat", "orders", "update"))));
+  const group = await decideForGroup(store, { groupId: "north", roleId: "r_manager", profileIds: [], table: "orders", action: "update" });
+  assert.equal(group.kind, "group");
+  assert.deepEqual(await titlesOf(conditionOf(orders, group as never)), byPerson);
+  // Seller: own rows. The members of Lille are ada and dan: their own rows are the group's.
+  const members = await decideForGroup(store, { groupId: "lille", roleId: "r_seller", profileIds: [], table: "orders", action: "read" });
+  assert.equal(members.kind, "members");
+  const memberIds = (members as { userIds: readonly string[] }).userIds;
+  assert.deepEqual([...memberIds].sort(), ["ada", "dan"]);
+  const byMembers = new Set<string>();
+  for (const id of memberIds) for (const t of await titlesOf(conditionOf(orders, await resolve({ ...question(id, "orders", "read"), roleId: "r_seller", bypass: false })))) byMembers.add(t);
+  const owners = await titlesOf(sql`${orders.ownerId} in (${sql.join(memberIds.map((id) => sql`${id}`), sql`, `)})`);
+  assert.deepEqual(owners, [...byMembers].sort());
+  assert.equal(kindOf(store, { roleId: "r_manager", profileIds: [], table: "orders", action: "read" }), "all");
+  assert.equal(kindOf(store, { roleId: "r_manager", profileIds: [], table: "orders", action: "update" }), "group");
 });

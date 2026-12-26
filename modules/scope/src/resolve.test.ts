@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { allowsRow, decide, decideCode, union, type ProtectedTable, type Question, type Rule, type ScopeStore } from "./resolve.ts";
+import { allowsRow, decide, decideCode, union, kindOf, decideForGroup, type GroupStore, type ProtectedTable, type Question, type Rule, type ScopeStore } from "./resolve.ts";
 
 type World = {
   tables?: Record<string, ProtectedTable>;
@@ -172,4 +172,46 @@ test("a scope given as a code asks the groups and the columns, whatever the rule
   assert.deepEqual(await q("orders", "group+1"), { kind: "group", column: "team_id", groups: ["lille", "paris"] });
   assert.deepEqual(await q("orders", "nonsense"), { kind: "none" });
   assert.deepEqual(await q("notes", "own"), { kind: "all" });
+});
+
+// ---- the simulation ----
+
+const groupStore = (world: World): GroupStore => ({
+  ...storeOf(world).store,
+  expandGroups: async (ids, levels) => [...ids, ...(levels === 0 ? [] : [`below${levels}`])],
+  membersOf: async (id) => (id === "empty" ? [] : [`${id}-a`, `${id}-b`]),
+});
+const rule = (action: Rule["action"], scope: Rule["scope"], levels = 0): Rule => ({ action, scope, levels });
+const withProfiles = (): World => ({
+  tables: { orders: ORDERS },
+  rules: {
+    "r_seller:orders": [rule("row", "own")],
+    "p_lead:orders": [rule("read", "group", 1)],
+    "p_boss:orders": [rule("row", "all")],
+  },
+});
+const who = (over: object = {}) => ({ roleId: "r_seller", profileIds: [], table: "orders", action: "read" as const, ...over });
+
+test("simulation: the kind is the one the role writes, else the widest of the profiles, else none", () => {
+  const store = groupStore(withProfiles());
+  assert.equal(kindOf(store, who()), "own");
+  assert.equal(kindOf(store, who({ profileIds: ["p_boss"] })), "own", "the role wins over the profiles");
+  assert.equal(kindOf(store, who({ roleId: "r_other", profileIds: ["p_lead"] })), "group");
+  assert.equal(kindOf(store, who({ roleId: "r_other", profileIds: ["p_lead", "p_boss"] })), "all");
+  assert.equal(kindOf(store, who({ roleId: "r_other" })), "none");
+  assert.equal(kindOf(store, who({ table: "notes" })), "all", "a table Scope does not protect is not narrowed");
+  assert.equal(kindOf(groupStore({ tables: { orders: { ownerColumn: null, groupColumn: null } }, rules: { "r_seller:orders": [rule("row", "own")] } }), who()), "none");
+});
+
+test("simulation: a group reaches its members' own rows, or its groups with the levels", async () => {
+  const store = groupStore(withProfiles());
+  assert.deepEqual(await decideForGroup(store, { ...who(), groupId: "g1" }), { kind: "members", column: "owner_id", userIds: ["g1-a", "g1-b"] });
+  assert.deepEqual(await decideForGroup(store, { ...who({ roleId: "r_other", profileIds: ["p_lead"] }), groupId: "g1" }), {
+    kind: "group",
+    column: "team_id",
+    groups: ["g1", "below1"],
+  });
+  assert.deepEqual(await decideForGroup(store, { ...who({ roleId: "r_other", profileIds: ["p_boss"] }), groupId: "g1" }), { kind: "all" });
+  assert.deepEqual(await decideForGroup(store, { ...who(), groupId: "empty" }), { kind: "none" });
+  assert.deepEqual(await decideForGroup(store, { ...who({ roleId: "r_other" }), groupId: "g1" }), { kind: "none" });
 });

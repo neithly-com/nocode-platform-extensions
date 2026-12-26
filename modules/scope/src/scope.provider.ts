@@ -2,6 +2,8 @@ import { defineProvider } from "@repo/extension-sdk";
 
 import { dbOf } from "./context";
 import { warnMissingIndexes } from "./index-check";
+import { drizzleStore } from "./drizzle-store";
+import { decideForGroup, kindOf } from "./resolve";
 import { filterServiceFor, resolverFor } from "./scope";
 import { scopeData } from "./scope-data";
 
@@ -24,6 +26,21 @@ export default defineProvider({
         const settings = scopeData();
         return resolverFor(db, settings)(question);
       },
+      // For the simulation: what limits an action for a role and profiles, with no person.
+      scopeKindOf: async (question: {
+        roleId: string | null;
+        profileIds: readonly string[];
+        table: string;
+        action: "read" | "create" | "update" | "delete";
+      }) => kindOf(drizzleStore(db, scopeData()), question),
+      // For the simulation: the rows of a whole group, by the same rules as a person.
+      scopeOfGroup: async (question: {
+        groupId: string;
+        roleId: string | null;
+        profileIds: readonly string[];
+        table: string;
+        action: "read" | "create" | "update" | "delete";
+      }) => decideForGroup(drizzleStore(db, scopeData()), question),
       // For the named permissions, which hold their own scope codes.
       filterFor: async (question: { userId: string; table: string; scope: string }) => {
         const settings = scopeData();

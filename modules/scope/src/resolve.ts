@@ -153,3 +153,83 @@ export function allowsRow(decision: Decision, values: Record<string, unknown>): 
     }
   }
 }
+
+// ---- The simulation: what a role and profiles reach with no person, or for a whole group. ----
+
+/** The scope that limits an action, with no person: the widest of what the holders write. */
+export type ScopeKind = "all" | "group" | "own" | "none";
+
+/** What the simulation asks of the database, beyond the person's own questions. */
+export interface GroupStore extends ScopeStore {
+  /** The groups, their own and the levels asked (`levels` as in a rule), for a set of groups. */
+  expandGroups(groupIds: readonly string[], levels: number): Promise<string[]>;
+  /** The ids of the people who belong to a group. */
+  membersOf(groupId: string): Promise<string[]>;
+}
+
+type Who = { roleId: string | null; profileIds: readonly string[]; table: string; action: Action };
+
+/** The rule of one holder for an action: an action wins over the line. Same reading as `decideFor`. */
+const ruleOf = (rules: readonly Rule[], action: Action) =>
+  rules.find((it) => it.action === action) ?? rules.find((it) => it.action === "row");
+
+/**
+ * The rules that count for a role and profiles on an action: the role's when it writes one, else
+ * those of the profiles (the role wins, ADR 0092), which then add up. A role that writes none and no
+ * profile: nothing, closed.
+ */
+function rulesThatCount(store: ScopeStore, who: Who): Rule[] {
+  const own = who.roleId === null ? undefined : ruleOf(store.rulesOf({ kind: "role", id: who.roleId }, who.table), who.action);
+  if (own !== undefined) return [own];
+  return who.profileIds.flatMap((id) => {
+    const rule = ruleOf(store.rulesOf({ kind: "profile", id }, who.table), who.action);
+    return rule === undefined ? [] : [rule];
+  });
+}
+
+/** The scope that limits the action for this role and these profiles: all, group, own or none. */
+export function kindOf(store: ScopeStore, who: Who): ScopeKind {
+  const table = store.protectedTable(who.table);
+  if (table === null) return "all";
+  const kinds = rulesThatCount(store, who).map((rule): ScopeKind => {
+    if (rule.scope === "own") return table.ownerColumn === null ? "none" : "own";
+    if (rule.scope === "group") return table.groupColumn === null ? "none" : "group";
+    return "all";
+  });
+  for (const wide of ["all", "group", "own"] as const) if (kinds.includes(wide)) return wide;
+  return "none";
+}
+
+/** The rows of a whole group: its groups (a count of rows), or its members' own rows (at most N). */
+export type GroupDecision =
+  | { kind: "all" }
+  | { kind: "none" }
+  | { kind: "group"; column: string; groups: readonly string[] }
+  | { kind: "members"; column: string; userIds: readonly string[] }
+  | { kind: "any"; of: readonly GroupDecision[] };
+
+/**
+ * What a group reaches, by the same rules and the same reading of the levels as a person: `own` is the
+ * rows of the members of the group, `group` its own groups and the levels asked (n±x).
+ */
+export async function decideForGroup(store: GroupStore, who: Who & { groupId: string }): Promise<GroupDecision> {
+  const table = store.protectedTable(who.table);
+  if (table === null) return { kind: "all" };
+  const each = await Promise.all(
+    rulesThatCount(store, who).map(async (rule): Promise<GroupDecision> => {
+      if (rule.scope === "all") return { kind: "all" };
+      if (rule.scope === "own") {
+        if (table.ownerColumn === null) return NONE;
+        const userIds = await store.membersOf(who.groupId);
+        return userIds.length === 0 ? NONE : { kind: "members", column: table.ownerColumn, userIds };
+      }
+      if (table.groupColumn === null) return NONE;
+      const groups = await store.expandGroups([who.groupId], rule.levels);
+      return groups.length === 0 ? NONE : { kind: "group", column: table.groupColumn, groups };
+    }),
+  );
+  if (each.some((one) => one.kind === "all")) return { kind: "all" };
+  const open = each.filter((one) => one.kind !== "none");
+  if (open.length === 0) return NONE;
+  return open.length === 1 ? open[0]! : { kind: "any", of: open };
+}
