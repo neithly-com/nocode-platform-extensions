@@ -1,0 +1,85 @@
+{
+  "plan": 1,
+  "settings": {},
+  "operations": [
+    {
+      "op": "files",
+      "paths": [
+        "data/permissions.json",
+        "data/scenarios.json",
+        "locales/en.json",
+        "locales/fr.json",
+        "permissions.document.json",
+        "scenarios.document.json",
+        "screens/matrix.screen.json",
+        "src/access.provider.ts",
+        "src/access.ts",
+        "src/build-permissions.ts",
+        "src/check-right.node.ts",
+        "src/context.ts",
+        "src/done.table.ts",
+        "src/drizzle-store.ts",
+        "src/for-context.ts",
+        "src/give-role.node.ts",
+        "src/permissions-data.ts",
+        "src/permissions-file.ts",
+        "src/permissions.ts",
+        "src/person-created.hook.ts",
+        "src/role-of.node.ts",
+        "src/role-of.ts",
+        "src/roles.provider.ts",
+        "src/row-counter.ts",
+        "src/simulate.ts",
+        "src/simulation.hook.ts",
+        "src/user-roles.table.ts"
+      ]
+    },
+    {
+      "op": "table",
+      "name": "permissions_done",
+      "file": "src/done.table.ts"
+    },
+    {
+      "op": "table",
+      "name": "permissions_user_roles",
+      "file": "src/user-roles.table.ts"
+    },
+    {
+      "op": "provider",
+      "kind": "service",
+      "name": "permissions",
+      "file": "src/access.provider.ts"
+    },
+    {
+      "op": "provider",
+      "kind": "roles",
+      "name": "permissions",
+      "file": "src/roles.provider.ts"
+    },
+    {
+      "op": "node",
+      "file": "src/check-right.node.ts",
+      "category": "permissions"
+    },
+    {
+      "op": "node",
+      "file": "src/give-role.node.ts",
+      "category": "permissions"
+    },
+    {
+      "op": "node",
+      "file": "src/role-of.node.ts",
+      "category": "permissions"
+    },
+    {
+      "op": "hook",
+      "at": "api.person-created@1",
+      "file": "src/person-created.hook.ts"
+    },
+    {
+      "op": "hook",
+      "at": "api.simulation@1",
+      "file": "src/simulation.hook.ts"
+    }
+  ]
+}

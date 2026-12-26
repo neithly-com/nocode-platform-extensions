@@ -1,0 +1,53 @@
+{
+  "manifest": 2,
+  "kind": "module",
+  "id": "neithly-com/permissions",
+  "name": "Permissions",
+  "version": "1.0.0",
+  "description": "The roles of an application and what each may do on each table: Admin and a default role from the start, one role per person.",
+  "targets": [
+    "nestjs"
+  ],
+  "settings": {},
+  "categories": [
+    "auth"
+  ],
+  "keywords": [
+    "roles",
+    "permissions",
+    "access"
+  ],
+  "author": "neithly-com",
+  "license": "0BSD",
+  "icon": "assets/icon.png",
+  "repository": "https://github.com/neithly-com/neithly-studio-extensions",
+  "permissions": {
+    "tables": [
+      "permissions_user_roles",
+      "permissions_done"
+    ],
+    "screens": [
+      "ui.project-page@1"
+    ],
+    "hooks": [
+      "api.person-created@1",
+      "api.simulation@1"
+    ]
+  },
+  "docs": {
+    "readme": "README.md"
+  },
+  "engines": {
+    "plan": "1",
+    "ui": "1",
+    "neithly-studio": ">=2026.12.25"
+  },
+  "integrates": [
+    {
+      "extension": "neithly-com/profiles"
+    },
+    {
+      "extension": "neithly-com/scope"
+    }
+  ]
+}

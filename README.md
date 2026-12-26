@@ -11,6 +11,7 @@ with the repository `neithly-com/neithly-studio-extensions`.
 | `app-kinds/go/`        | `app-kind` | APIs in Go with the standard library: the model, the Go toolchain and gopls |
 | `modules/basic-auth/`  | `module`   | Sign in with an email and a password, to NestJS applications                |
 | `modules/github-auth/` | `module`   | Sign in with GitHub (OAuth), to NestJS applications                         |
+| `modules/permissions/` | `module`   | Roles of an application: Admin, a default role, one role per person         |
 
 ## How an extension is made
 

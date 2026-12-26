@@ -1,0 +1,8 @@
+{
+  "id": "scenarios",
+  "file": "scenarios.json",
+  "default": {
+    "scenarios": []
+  },
+  "maxBytes": 100000
+}
