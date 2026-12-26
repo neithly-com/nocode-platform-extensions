@@ -12,6 +12,8 @@ with the repository `neithly-com/neithly-studio-extensions`.
 | `modules/basic-auth/`  | `module`   | Sign in with an email and a password, to NestJS applications                |
 | `modules/github-auth/` | `module`   | Sign in with GitHub (OAuth), to NestJS applications                         |
 | `modules/permissions/` | `module`   | Roles of an application: Admin, a default role, one role per person         |
+| `modules/scope/`       | `module`   | Which rows a person sees or changes: all, their group's, their own         |
+| `modules/profiles/`    | `module`   | Business profiles on top of the roles: several per person, the role wins    |
 
 ## How an extension is made
 

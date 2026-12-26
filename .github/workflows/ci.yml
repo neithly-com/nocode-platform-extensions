@@ -92,6 +92,33 @@ jobs:
           tests=(modules/*/src/**/*.test.ts)
           [ ${#tests[@]} -eq 0 ] || node --test "${tests[@]}"
 
+  # What a module does to rows is proved against a real PostgreSQL: a row out of a person's scope is
+  # not read, not changed and not deleted. Drizzle and the driver are installed for the run only.
+  module-database-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: ./scripts/integration-setup.sh
+      - name: Test each module with a database
+        env:
+          PGURL: postgres://postgres:postgres@localhost:5432/postgres
+        run: |
+          shopt -s nullglob globstar
+          tests=(modules/*/integration/*.db-test.ts)
+          [ ${#tests[@]} -eq 0 ] || node --import ./scripts/resolve-ts.mjs --test "${tests[@]}"
+
   # Every extension.json is JSON, with the fields every type has, in the folder of its type. A
   # manifest 1 has `type` and an id that is its folder; a manifest 2 has `kind` and an id
   # `owner/name`, its name being the folder (ADR 0051). A module has a plan per combination of its

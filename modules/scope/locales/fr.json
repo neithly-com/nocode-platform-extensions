@@ -1,0 +1,63 @@
+{
+  "title": "Portée",
+  "intro": "Comment « les siens » et « le groupe » se calculent. Les lignes que chaque rôle atteint se règlent dans Permissions.",
+  "groups": {
+    "heading": "Les groupes",
+    "source": "D'où vient le groupe d'une personne ?",
+    "none": "Pas de groupe : les choix « groupe » n'apparaissent pas",
+    "column": "Une colonne de la table des personnes",
+    "table": "Une table de groupes, plusieurs groupes par personne",
+    "peopleTable": "Table des personnes",
+    "peopleIdColumn": "Colonne de l'identifiant",
+    "peopleGroupColumn": "Colonne du groupe",
+    "columnHint": "Pour une colonne de la table des personnes. Le groupe d'une ligne est une colonne de chaque table, choisie table par table.",
+    "columnCard": "Le groupe d'une personne est une colonne de la table des personnes.",
+    "tableCard": "Une table de groupes : plusieurs groupes par personne."
+  },
+  "tree": {
+    "heading": "La hiérarchie des groupes",
+    "hierarchical": "Les groupes ont un parent (un groupe sans parent est une racine)",
+    "levels": "Dans les droits, on peut alors choisir :",
+    "limits": "Un arbre a au plus 10 niveaux sous une racine. Un cycle est refusé.",
+    "n": "son groupe",
+    "plus": "son groupe et les sous-groupes jusqu'à x niveaux en dessous (x jusqu'à 3)",
+    "minus": "son groupe et les groupes jusqu'à x niveaux au-dessus (x jusqu'à 3)",
+    "badge": {
+      "n": "▲ n",
+      "plus": "▲ n+1 · n+2 · n+3",
+      "minus": "▲ n−1 · n−2 · n−3"
+    }
+  },
+  "cell": {
+    "title": "Portée",
+    "label": "Lignes",
+    "all": "Toutes les lignes",
+    "group": "Leur groupe (n)",
+    "groupPlus1": "Leur groupe et 1 niveau en dessous (n+1)",
+    "groupPlus2": "Leur groupe et 2 niveaux en dessous (n+2)",
+    "groupPlus3": "Leur groupe et 3 niveaux en dessous (n+3)",
+    "groupMinus1": "Leur groupe et 1 niveau au-dessus (n−1)",
+    "groupMinus2": "Leur groupe et 2 niveaux au-dessus (n−2)",
+    "groupMinus3": "Leur groupe et 3 niveaux au-dessus (n−3)",
+    "own": "Leurs propres lignes"
+  },
+  "row": {
+    "title": "Portée de la ligne",
+    "label": "Lignes de toute la ligne"
+  },
+  "example": {
+    "heading": "Ce que ça donne",
+    "tree": "Direction — Région Nord — Agence Lille",
+    "camille": "Camille est dans « Agence Lille » : n : Agence Lille · n−1 : + Région Nord · n−2 : + Direction",
+    "marc": "Marc est dans « Région Nord » : n+1 : + toutes les agences de la région"
+  },
+  "removal": {
+    "title": "Tous les droits se ferment",
+    "text": "Sans Portée, les droits de Permissions que Portée restreint se ferment : personne n'atteint ces lignes tant que les droits ne sont pas rouverts, table par table. Rien ne s'ouvre.",
+    "table": "Table",
+    "who": "Rôle ou profil",
+    "action": "Action",
+    "effect": "Effet",
+    "closed": "Fermé"
+  }
+}

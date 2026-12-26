@@ -1,0 +1,93 @@
+{
+  "manifest": 2,
+  "kind": "module",
+  "id": "neithly-com/scope",
+  "name": "Scope",
+  "version": "1.0.0",
+  "description": "Which rows a person sees or changes: all of them, those of their group, or their own, for a whole table or for one action.",
+  "targets": [
+    "nestjs"
+  ],
+  "settings": {},
+  "categories": [
+    "auth"
+  ],
+  "keywords": [
+    "permissions",
+    "scope",
+    "groups",
+    "rows"
+  ],
+  "author": "neithly-com",
+  "license": "0BSD",
+  "icon": "assets/icon.png",
+  "repository": "https://github.com/neithly-com/neithly-studio-extensions",
+  "permissions": {
+    "tables": [
+      "scope_groups",
+      "scope_group_paths",
+      "scope_user_groups"
+    ],
+    "hooks": [
+      "api.person-created@1"
+    ]
+  },
+  "docs": {
+    "readme": "README.md"
+  },
+  "engines": {
+    "plan": "1",
+    "neithly-studio": ">=2026.12.25"
+  },
+  "requires": [
+    {
+      "extension": "neithly-com/permissions",
+      "range": "^1.0.0"
+    }
+  ],
+  "integrates": [
+    {
+      "extension": "neithly-com/profiles"
+    }
+  ],
+  "removal": {
+    "title": {
+      "key": "removal.title"
+    },
+    "text": {
+      "key": "removal.text"
+    },
+    "list": {
+      "document": "scope.json",
+      "path": "rules.*.*.*",
+      "columns": [
+        {
+          "title": {
+            "key": "removal.table"
+          },
+          "capture": 1
+        },
+        {
+          "title": {
+            "key": "removal.who"
+          },
+          "capture": 2
+        },
+        {
+          "title": {
+            "key": "removal.action"
+          },
+          "capture": 3
+        },
+        {
+          "title": {
+            "key": "removal.effect"
+          },
+          "text": {
+            "key": "removal.closed"
+          }
+        }
+      ]
+    }
+  }
+}

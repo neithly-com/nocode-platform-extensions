@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "groups": {
+    "source": "none",
+    "peopleTable": null,
+    "peopleIdColumn": null,
+    "peopleGroupColumn": null,
+    "hierarchical": false
+  },
+  "tables": {},
+  "rules": {}
+}
