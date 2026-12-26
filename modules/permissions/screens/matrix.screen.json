@@ -584,6 +584,13 @@
                     "table": "permissions_user_roles",
                     "user": "user_id",
                     "value": "role_id"
+                  },
+                  "profiles": {
+                    "extension": "neithly-com--profiles",
+                    "document": "profiles.json",
+                    "path": "profiles",
+                    "key": "id",
+                    "title": "name"
                   }
                 }
               ]
