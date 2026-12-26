@@ -23,7 +23,8 @@
       "limited": "Needs the Scope extension; without it the permission refuses"
     },
     "system": "system",
-    "bypasses": "Passes every rule"
+    "bypasses": "Passes every rule",
+    "usedBy": "Used by"
   },
   "legend": {
     "dotted": "Dotted: the role or profile says nothing. A role that says something wins over the profiles.",

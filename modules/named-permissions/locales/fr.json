@@ -23,7 +23,8 @@
       "limited": "Demande l'extension Portée ; sans elle la permission refuse"
     },
     "system": "système",
-    "bypasses": "Passe outre toutes les règles"
+    "bypasses": "Passe outre toutes les règles",
+    "usedBy": "Utilisée par"
   },
   "legend": {
     "dotted": "Pointillé : le rôle ou le profil ne dit rien. Un rôle qui dit quelque chose l'emporte sur les profils.",
