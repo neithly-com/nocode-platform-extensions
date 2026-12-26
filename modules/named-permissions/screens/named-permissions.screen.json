@@ -407,7 +407,8 @@
             "$generate": "id"
           },
           "name": "new.permission"
-        }
+        },
+        "position": "top"
       },
       "item": [
         {
@@ -437,7 +438,8 @@
           },
           "control": "text"
         }
-      ]
+      ],
+      "layout": "table"
     }
   ]
 }
