@@ -5,21 +5,46 @@
   "name": "Profiles",
   "version": "1.0.0",
   "description": "Business profiles (Seller, Courier, Accounting) on top of the Permissions roles: a person has one role and may have several profiles.",
-  "targets": ["nestjs"],
+  "targets": [
+    "nestjs"
+  ],
   "settings": {},
-  "categories": ["auth"],
-  "keywords": ["profiles", "permissions", "access"],
+  "categories": [
+    "auth"
+  ],
+  "keywords": [
+    "profiles",
+    "permissions",
+    "access"
+  ],
   "author": "neithly-com",
   "license": "0BSD",
   "icon": "assets/icon.png",
   "repository": "https://github.com/neithly-com/neithly-studio-extensions",
   "permissions": {
-    "tables": ["profiles_user_profiles"]
+    "tables": [
+      "profiles_user_profiles"
+    ],
+    "hooks": [
+      "api.person-created@1"
+    ]
   },
   "docs": {
     "readme": "README.md"
   },
   "engines": {
-    "plan": "1"
-  }
+    "plan": "1",
+    "neithly-studio": ">=2026.12.25"
+  },
+  "requires": [
+    {
+      "extension": "neithly-com/permissions",
+      "range": "^1.0.0"
+    }
+  ],
+  "integrates": [
+    {
+      "extension": "neithly-com/scope"
+    }
+  ]
 }

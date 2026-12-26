@@ -1,0 +1,35 @@
+{
+  "matrix": {
+    "title": "Colonnes des profils",
+    "badge": "profil",
+    "action": {
+      "read": "Lire",
+      "create": "Créer",
+      "update": "Modifier",
+      "delete": "Supprimer"
+    },
+    "option": {
+      "none": "Pas de règle",
+      "granted": "Autorisé"
+    },
+    "hint": {
+      "granted": "Accordé par le profil ; un rôle qui refuse l'emporte"
+    }
+  },
+  "page": {
+    "title": "Profils",
+    "intro": "Une personne a un seul rôle et peut avoir plusieurs profils. Un profil donne et retire les profils qui sont sous lui.",
+    "rule": "Le rôle l'emporte sur une table et une action. Quand le rôle ne dit rien, les droits des profils s'additionnent. Un profil sans rôle coché dans « Disponible pour » est ouvert à tous les rôles."
+  },
+  "profile": {
+    "add": "Ajouter un profil",
+    "name": "Nom",
+    "autoGive": "Peut être donné automatiquement",
+    "availableFor": "Disponible pour",
+    "givenByRoles": "Donné par",
+    "remove": "Supprimer",
+    "removeTitle": "Supprimer ce profil ?",
+    "removeBody": "Ses droits sont supprimés et les profils en dessous remontent d'une place. Les personnes qui l'avaient perdent ses droits : le rôle décide de nouveau, et rien ne s'ouvre.",
+    "removeConfirm": "Supprimer le profil"
+  }
+}

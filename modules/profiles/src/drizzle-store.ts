@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgAsyncDatabase } from "drizzle-orm/pg-core";
 
-import type { ProfileHolders } from "./change-profile";
+import type { ProfileHolders } from "./profiles-file";
 import type { ProfilesStore } from "./profiles-of";
 import { profilesUserProfiles } from "./user-profiles.table";
 

@@ -6,18 +6,61 @@
       "op": "files",
       "paths": [
         "data/profiles.json",
-        "src/context.ts",
-        "src/drizzle-store.ts",
+        "documents/profiles.document.json",
+        "examples/demo-profiles.json",
+        "locales/en.json",
+        "locales/fr.json",
+        "screens/profile-columns.screen.json",
+        "screens/profiles.screen.json",
         "src/check-profile.node.ts",
+        "src/context.ts",
+        "src/decide.ts",
+        "src/drizzle-store.ts",
+        "src/give-profile.node.ts",
         "src/people-of-profile.node.ts",
-        "src/change-profile.ts",
+        "src/person-created.hook.ts",
         "src/profiles-file.ts",
         "src/profiles-of.ts",
+        "src/profiles.provider.ts",
+        "src/take-profile.node.ts",
         "src/user-profiles.table.ts"
       ]
     },
-    { "op": "table", "name": "profiles_user_profiles", "file": "src/user-profiles.table.ts" },
-    { "op": "node", "file": "src/check-profile.node.ts", "category": "auth" },
-    { "op": "node", "file": "src/people-of-profile.node.ts", "category": "auth" }
+    {
+      "op": "table",
+      "name": "profiles_user_profiles",
+      "file": "src/user-profiles.table.ts"
+    },
+    {
+      "op": "provider",
+      "kind": "service",
+      "name": "profiles",
+      "file": "src/profiles.provider.ts"
+    },
+    {
+      "op": "node",
+      "file": "src/check-profile.node.ts",
+      "category": "auth"
+    },
+    {
+      "op": "node",
+      "file": "src/give-profile.node.ts",
+      "category": "auth"
+    },
+    {
+      "op": "node",
+      "file": "src/people-of-profile.node.ts",
+      "category": "auth"
+    },
+    {
+      "op": "node",
+      "file": "src/take-profile.node.ts",
+      "category": "auth"
+    },
+    {
+      "op": "hook",
+      "at": "api.person-created@1",
+      "file": "src/person-created.hook.ts"
+    }
   ]
 }

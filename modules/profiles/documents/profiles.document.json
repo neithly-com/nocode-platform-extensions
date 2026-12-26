@@ -1,0 +1,11 @@
+{
+  "id": "profiles",
+  "file": "profiles.json",
+  "default": {
+    "version": 1,
+    "profiles": [],
+    "rules": {}
+  },
+  "maxBytes": 200000,
+  "shared": true
+}
