@@ -16,6 +16,12 @@
       ]
     },
     {
+      "op": "dependency",
+      "catalog": {
+        "aws4fetch": "^1.0.20"
+      }
+    },
+    {
       "op": "env",
       "name": "S3_BUCKET"
     },
