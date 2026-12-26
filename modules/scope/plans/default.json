@@ -9,6 +9,7 @@
         "locales/en.json",
         "locales/fr.json",
         "screens/scope-cell.screen.json",
+        "screens/scope-profile-cell.screen.json",
         "screens/scope-row.screen.json",
         "screens/scope.screen.json",
         "src/adopt.ts",
