@@ -46,7 +46,10 @@
                 "key": "matrix.hint.granted"
               }
             }
-          ]
+          ],
+          "extend": {
+            "at": "profiles#matrix.cell@1"
+          }
         },
         {
           "type": "field",
@@ -75,7 +78,10 @@
                 "key": "matrix.hint.granted"
               }
             }
-          ]
+          ],
+          "extend": {
+            "at": "profiles#matrix.cell@1"
+          }
         },
         {
           "type": "field",
@@ -104,7 +110,10 @@
                 "key": "matrix.hint.granted"
               }
             }
-          ]
+          ],
+          "extend": {
+            "at": "profiles#matrix.cell@1"
+          }
         },
         {
           "type": "field",
@@ -133,7 +142,10 @@
                 "key": "matrix.hint.granted"
               }
             }
-          ]
+          ],
+          "extend": {
+            "at": "profiles#matrix.cell@1"
+          }
         }
       ],
       "startsGroup": true
