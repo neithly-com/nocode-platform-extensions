@@ -9,6 +9,7 @@ with the repository `neithly-com/neithly-studio-extensions`.
 | `app-kinds/fastapi/`   | `app-kind` | APIs in Python with FastAPI: the model, Python, uv and Pyright tools        |
 | `app-kinds/django/`    | `app-kind` | APIs in Python with Django: the model, Python, uv and Pyright tools         |
 | `app-kinds/go/`        | `app-kind` | APIs in Go with the standard library: the model, the Go toolchain and gopls |
+| `modules/s3/`           | `module`   | Files in an S3 bucket or a compatible storage, to NestJS applications       |
 | `modules/basic-auth/`  | `module`   | Sign in with an email and a password, to NestJS applications                |
 | `modules/github-auth/` | `module`   | Sign in with GitHub (OAuth), to NestJS applications                         |
 

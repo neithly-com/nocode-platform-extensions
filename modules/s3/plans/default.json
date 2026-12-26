@@ -1,0 +1,67 @@
+{
+  "plan": 1,
+  "settings": {},
+  "operations": [
+    {
+      "op": "files",
+      "paths": [
+        "src/address.ts",
+        "src/delete-file.node.ts",
+        "src/file-path.ts",
+        "src/link-file.node.ts",
+        "src/read-file.node.ts",
+        "src/s3.answer.ts",
+        "src/save-file.node.ts",
+        "src/store.ts"
+      ]
+    },
+    {
+      "op": "env",
+      "name": "S3_BUCKET"
+    },
+    {
+      "op": "env",
+      "name": "S3_REGION",
+      "default": "us-east-1"
+    },
+    {
+      "op": "env",
+      "name": "S3_ENDPOINT",
+      "default": ""
+    },
+    {
+      "op": "env",
+      "name": "S3_ACCESS_KEY_ID"
+    },
+    {
+      "op": "env",
+      "name": "S3_SECRET_ACCESS_KEY",
+      "secret": true
+    },
+    {
+      "op": "node",
+      "file": "src/delete-file.node.ts",
+      "category": "storage"
+    },
+    {
+      "op": "node",
+      "file": "src/link-file.node.ts",
+      "category": "storage"
+    },
+    {
+      "op": "node",
+      "file": "src/read-file.node.ts",
+      "category": "storage"
+    },
+    {
+      "op": "node",
+      "file": "src/save-file.node.ts",
+      "category": "storage"
+    },
+    {
+      "op": "answer",
+      "service": "files",
+      "file": "src/s3.answer.ts"
+    }
+  ]
+}
