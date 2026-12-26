@@ -12,6 +12,7 @@ with the repository `neithly-com/neithly-studio-extensions`.
 | `modules/basic-auth/`  | `module`   | Sign in with an email and a password, to NestJS applications                |
 | `modules/github-auth/` | `module`   | Sign in with GitHub (OAuth), to NestJS applications                         |
 | `modules/permissions/` | `module`   | Roles of an application: Admin, a default role, one role per person         |
+| `modules/named-permissions/` | `module` | Permissions for actions (`orders.cancel`), by role or profile, with a scope |
 
 ## How an extension is made
 

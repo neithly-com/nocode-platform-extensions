@@ -89,8 +89,49 @@ jobs:
       - name: Test each module
         run: |
           shopt -s nullglob globstar
-          tests=(modules/*/src/**/*.test.ts)
+          tests=(modules/*/src/**/*.test.ts scripts/*.test.ts)
           [ ${#tests[@]} -eq 0 ] || node --test "${tests[@]}"
+
+  # The tool's own check of an extension: a plan that is not what `extension.ts` builds, a hook the
+  # manifest does not name, an engine too old for a hook point. The `manifests` job above reads the
+  # JSON only, so a plan the tool refuses at install used to pass here. The tool is the one of `dev`:
+  # a change that needs a newer tool waits for it to be there.
+  extension-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: extensions
+      - uses: actions/checkout@v7
+        with:
+          repository: neithly-com/neithly-studio
+          ref: dev
+          path: tool
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: tool/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Build the command of the tool
+        working-directory: tool
+        run: |
+          pnpm install --frozen-lockfile
+          # The command embeds the preview page of the web app, which imports the generated API client.
+          pnpm turbo run generate --filter=@repo/web
+          pnpm --filter @repo/cli build
+      - name: Check each extension
+        run: |
+          shopt -s nullglob
+          status=0
+          # Modules only: the app-kinds (manifest 1) lack a license, a README and an icon, which this check asks.
+          for manifest in extensions/modules/*/extension.json; do
+            folder="${manifest%/extension.json}"
+            echo "::group::$folder"
+            node tool/packages/cli/dist/neithly-studio.js extension check "$folder" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
 
   # Every extension.json is JSON, with the fields every type has, in the folder of its type. A
   # manifest 1 has `type` and an id that is its folder; a manifest 2 has `kind` and an id

@@ -1,0 +1,6 @@
+{
+  "id": "named-permissions",
+  "file": "named-permissions.json",
+  "default": { "version": 1, "permissions": [], "roles": {}, "profiles": {} },
+  "maxBytes": 100000
+}
