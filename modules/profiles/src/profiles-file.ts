@@ -268,21 +268,31 @@ export interface HeldProfiles {
 }
 
 /**
+ * What the profiles given grant for an action on a table, for a role: the same rule `grant` applies to
+ * the profiles a person holds, asked with the profiles named (the simulation of the core picks them).
+ * Only the active profiles count (open to the role); `granted` is true when at least one grants, and
+ * `profileIds` are those that do, which the core hands to Scope. A profile never takes anything away.
+ */
+export function grantFor(
+  file: ProfilesFile,
+  asked: { profileIds: readonly string[]; roleId: string | null; table: string; action: Action },
+): { granted: boolean; profileIds: string[] } {
+  const profileIds = activeProfiles(file, asked.profileIds, asked.roleId)
+    .filter((profile) => file.rules[asked.table]?.[profile.id]?.[asked.action] === "granted")
+    .map((profile) => profile.id);
+  return { granted: profileIds.length > 0, profileIds };
+}
+
+/**
  * What the profiles of a person grant for an action on a table, asked by the Permissions core when the
- * role has no verdict. Only the active profiles count (open to the role of the person); `granted` is
- * true when at least one grants, and `profileIds` are those that do, which the core hands to Scope. A
- * profile never takes anything away.
+ * role has no verdict: `grantFor` with the profiles the person holds.
  */
 export async function grant(
   store: HeldProfiles,
   file: ProfilesFile,
   asked: { userId: string; roleId: string | null; table: string; action: Action },
 ): Promise<{ granted: boolean; profileIds: string[] }> {
-  const held = await store.profileIdsOf(asked.userId);
-  const profileIds = activeProfiles(file, held, asked.roleId)
-    .filter((profile) => file.rules[asked.table]?.[profile.id]?.[asked.action] === "granted")
-    .map((profile) => profile.id);
-  return { granted: profileIds.length > 0, profileIds };
+  return grantFor(file, { ...asked, profileIds: await store.profileIdsOf(asked.userId) });
 }
 
 /** The ids of the active profiles of a person: the same ones `grant` reads (open to their role). */

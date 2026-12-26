@@ -10,6 +10,7 @@ import {
   changeProfile,
   ProfileRefused,
   grant,
+  grantFor,
   isBelow,
   type ProfileHolders,
   profileGrants,
@@ -327,4 +328,30 @@ test("block: an unknown profile is a 404", async () => {
 test("block: taking away is allowed to a giver, and refused to anyone else", async () => {
   assert.deepEqual((await block("take", "sam", "Seller", "boss")).result, { done: true });
   await assert.rejects(block("take", "lea", "Seller", "max"), refusedWith(403));
+});
+
+test("grantFor gives the active profiles named that grant, as grant does for a person", async () => {
+  const asked = { roleId: "r_user", table: "orders", action: "create" as const };
+  assert.deepEqual(grantFor(file, { ...asked, profileIds: ["p_seller", "p_cou"] }), {
+    granted: true,
+    profileIds: ["p_seller"],
+  });
+  assert.deepEqual(grantFor(file, { ...asked, profileIds: ["p_cou"] }), { granted: false, profileIds: [] });
+  assert.deepEqual(grantFor(file, { ...asked, profileIds: [] }), { granted: false, profileIds: [] });
+});
+
+test("grantFor ignores a profile not open to the role, and one that left the file", async () => {
+  const asked = { table: "orders", action: "create" as const };
+  // p_seller is open to r_user and r_staff only.
+  assert.equal(grantFor(file, { ...asked, roleId: "r_other", profileIds: ["p_seller"] }).granted, false);
+  assert.equal(grantFor(file, { ...asked, roleId: "r_user", profileIds: ["p_gone"] }).granted, false);
+});
+
+test("grant and grantFor agree for the same profiles", async () => {
+  const store = { profileIdsOf: async () => ["p_seller", "p_mgr"] };
+  const asked = { roleId: "r_user", table: "orders", action: "read" as const };
+  assert.deepEqual(
+    await grant(store, file, { ...asked, userId: "lea" }),
+    grantFor(file, { ...asked, profileIds: ["p_seller", "p_mgr"] }),
+  );
 });
