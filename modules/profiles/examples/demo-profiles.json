@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "id": "p_delivery_lead",
+      "name": "Delivery lead",
+      "autoGive": false,
+      "givenByRoles": [
+        "r_manager"
+      ]
+    },
+    {
+      "id": "p_courier",
+      "name": "Courier",
+      "parent": "p_delivery_lead",
+      "autoGive": true,
+      "availableFor": [
+        "r_manager",
+        "r_support"
+      ],
+      "givenByRoles": []
+    },
+    {
+      "id": "p_driver",
+      "name": "Driver",
+      "parent": "p_delivery_lead",
+      "autoGive": false,
+      "givenByRoles": []
+    },
+    {
+      "id": "p_seller",
+      "name": "Seller",
+      "autoGive": false,
+      "givenByRoles": [
+        "r_manager"
+      ]
+    },
+    {
+      "id": "p_accounting",
+      "name": "Accounting",
+      "autoGive": false,
+      "givenByRoles": [
+        "r_manager"
+      ]
+    }
+  ],
+  "rules": {
+    "deliveries": {
+      "p_delivery_lead": {
+        "read": "granted",
+        "create": "granted",
+        "update": "granted"
+      },
+      "p_courier": {
+        "read": "granted",
+        "update": "granted"
+      },
+      "p_driver": {
+        "read": "granted"
+      }
+    },
+    "orders": {
+      "p_seller": {
+        "read": "granted",
+        "create": "granted",
+        "update": "granted"
+      },
+      "p_accounting": {
+        "read": "granted"
+      }
+    },
+    "customers": {
+      "p_seller": {
+        "read": "granted"
+      }
+    },
+    "invoices": {
+      "p_accounting": {
+        "read": "granted",
+        "create": "granted",
+        "update": "granted"
+      }
+    }
+  }
+}

@@ -18,6 +18,7 @@ const STUBS: Record<string, string> = {
   "drizzle-orm/pg-core": `
     const column = () => new Proxy({}, { get: (_, key, self) => (key === "then" ? undefined : () => self) });
     export const [bigint, integer, text, timestamp, uuid] = Array(5).fill(column);
+    export const primaryKey = () => ({}); export const index = () => ({ on: () => ({}) });
     export const snakeCase = {
       table: (name, columns) => Object.fromEntries(Object.keys(columns).map((key) => [key, name + "." + key])),
     };`,
