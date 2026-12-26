@@ -123,3 +123,32 @@ test("counting: a count that was stopped says too-long, and no number", async ()
   const none = await simulatePermissions(parse(base), {}, { role: "r_mgr", profiles: [] }, { total: async () => null, visible: async () => null });
   assert.deepEqual([none.rows[0]?.count, none.rows[0]?.visible, none.rows[0]?.total], ["too-long", null, null]);
 });
+
+test("profiles chosen with no person: the profiles that grant the action are asked, so no `depends` where none does", async () => {
+  const asked: string[] = [];
+  const services = {
+    profiles: {
+      grant: async () => ({ granted: false, profileIds: [] }),
+      grantFor: async (q: { profileIds: string[]; table: string; action: string }) => {
+        asked.push(`${q.table}.${q.action}:${q.profileIds.join()}`);
+        return q.table === "orders" && q.action === "create"
+          ? { granted: true, profileIds: ["p_seller"] }
+          : { granted: false, profileIds: [] };
+      },
+    },
+  };
+  const { rows } = await simulatePermissions(parse(base), services, { role: "r_mgr", profiles: ["p_seller"] });
+  const orders = row(rows, "orders");
+  // The role decides read and update (granted) and delete (denied); create is left to the profiles.
+  assert.deepEqual(orders.actions, { read: "yes", create: "yes", update: "yes", delete: "no" });
+  assert.equal(orders.from?.create, "p_seller");
+  assert.deepEqual(row(rows, "clients").actions, { read: "no", create: "no", update: "no", delete: "no" });
+  assert.ok(asked.includes("orders.create:p_seller"));
+  assert.ok(!asked.some((q) => q.startsWith("orders.delete")), "a refusal of the role is not asked of the profiles");
+});
+
+test("profiles chosen with a service that cannot answer for chosen profiles: still `depends`", async () => {
+  const services = { profiles: { grant: async () => ({ granted: false, profileIds: [] }) } };
+  const { rows } = await simulatePermissions(parse(base), services, { role: "r_mgr", profiles: ["p_seller"] });
+  assert.equal(row(rows, "orders").actions.create, "depends");
+});

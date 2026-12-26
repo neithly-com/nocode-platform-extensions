@@ -24,6 +24,16 @@ export type Services = {
       table: string;
       action: Action;
     }): Promise<{ granted: boolean; profileIds: string[] }>;
+    /**
+     * For the simulation with no person: which of the profiles chosen by hand grant the action. A
+     * Profiles older than this does not have it, and the simulation then says `depends`.
+     */
+    grantFor?(question: {
+      profileIds: string[];
+      roleId: string;
+      table: string;
+      action: Action;
+    }): Promise<{ granted: boolean; profileIds: string[] }>;
   };
   scope?: {
     scopeOf(question: {

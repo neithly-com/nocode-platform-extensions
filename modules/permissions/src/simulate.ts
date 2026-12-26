@@ -80,9 +80,18 @@ export async function simulatePermissions(
       const access = await accessSafely(file, role, open, "", table, action);
       const couldDepend =
         !role.bypass && file.tables.includes(table) && verdict === undefined && input.profiles.length > 0;
-      actions[action] = access.allowed ? (file.scoped && !role.bypass && file.tables.includes(table) ? "depends" : "yes") : couldDepend ? "depends" : "no";
+      const scoped = file.scoped && !role.bypass && file.tables.includes(table);
+      if (access.allowed) {
+        actions[action] = scoped ? "depends" : "yes";
+      } else if (!couldDepend) {
+        actions[action] = "no";
+      } else {
+        const asked = await profilesGrant(services, input.profiles, role.id, table, action);
+        actions[action] = asked === undefined ? "depends" : asked.granted ? (scoped ? "depends" : "yes") : "no";
+        if (asked?.granted) from[action] = asked.profileIds[0] ?? input.profiles[0] ?? "role";
+      }
       if (access.allowed && !access.bypass) from[action] = "role";
-      if (action === "read") reach = actions.read === "depends" ? "depends" : access.allowed ? access.scope : { kind: "none" };
+      if (action === "read") reach = actions.read === "depends" ? "depends" : actions.read === "yes" ? (access.allowed ? access.scope : { kind: "all" }) : { kind: "none" };
     }
     const counted = counter ? await countRows(counter, table, reach) : undefined;
     rows.push({
@@ -109,4 +118,20 @@ async function countRows(counter: RowCounter, table: string, reach: Scope | "dep
   return visible === null
     ? { count: "too-long" as const, visible: null, total }
     : { count: "exact" as const, visible, total };
+}
+
+/**
+ * Which of the profiles chosen by hand grant an action the role leaves open. `undefined` when the
+ * service cannot say (no Profiles, or one older than `grantFor`): the answer is then `depends`. A
+ * service that fails closes the right, as the routes do.
+ */
+async function profilesGrant(services: Services, profileIds: string[], roleId: string, table: string, action: Action) {
+  const ask = services.profiles?.grantFor;
+  if (ask === undefined) return undefined;
+  try {
+    return await ask.call(services.profiles, { profileIds, roleId, table, action });
+  } catch (error) {
+    console.error(`Permissions: the profiles could not be asked for the simulation: ${String(error)}`);
+    return { granted: false, profileIds: [] };
+  }
 }
