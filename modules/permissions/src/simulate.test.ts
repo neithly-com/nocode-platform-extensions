@@ -204,3 +204,39 @@ test("a group chosen with a Scope that cannot say: the total, and no count of th
   const { rows } = await simulatePermissions(parse({ ...full, scoped: true }), services, { role: "r_mgr", profiles: [], group: "g1" }, counterOf());
   assert.deepEqual([row(rows, "orders").count, row(rows, "orders").visible, row(rows, "orders").total], ["depends", null, 340]);
 });
+
+test("a group chosen with several profiles of different scopes: the rows of any of them", async () => {
+  const full = { ...base, rules: { orders: { r_mgr: { read: "granted" } } } };
+  const services = {
+    scope: {
+      scopeOf: async () => ({ kind: "all" as const }),
+      scopeKindOf: async () => "group" as const,
+      scopeOfGroup: async () => ({
+        kind: "any" as const,
+        of: [
+          { kind: "group" as const, column: "team_id", groups: ["g1"] },
+          { kind: "members" as const, column: "owner_id", userIds: ["u1"] },
+        ],
+      }),
+    },
+  };
+  const asked: unknown[] = [];
+  const { rows } = await simulatePermissions(
+    parse({ ...full, scoped: true }),
+    services,
+    { role: "r_mgr", profiles: ["p_a", "p_b"], group: "g1" },
+    counterOf((table, scope) => {
+      asked.push(scope);
+      return 30;
+    }),
+  );
+  const orders = row(rows, "orders");
+  assert.deepEqual([orders.count, orders.visible], ["at-most", 30]);
+  assert.deepEqual(asked[0], {
+    kind: "any",
+    of: [
+      { kind: "group", column: "team_id", groups: ["g1"] },
+      { kind: "group", column: "owner_id", groups: ["u1"] },
+    ],
+  });
+});

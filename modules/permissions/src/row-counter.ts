@@ -53,18 +53,31 @@ export function rowCounter(db: Db, tables: readonly string[], signal?: AbortSign
   };
   return {
     total: async (table) => run(sql`select count(*) as n from ${protectedTable(table)}`),
-    async visible(table: string, scope: Scope) {
+    async visible(table: string, scope: Scope | { kind: "any"; of: readonly Scope[] }) {
       const from = protectedTable(table);
-      if (scope.kind === "all") return run(sql`select count(*) as n from ${from}`);
-      if (scope.kind === "none") return 0;
-      if (!(await hasColumn(table, scope.column))) {
-        throw new Error(`The column ${scope.column} is not in the table ${table}`);
+      /** The condition one scope puts on the rows; `null` when it reaches none, `true` when all. */
+      const condition = async (one: Scope): Promise<ReturnType<typeof sql> | true | null> => {
+        if (one.kind === "all") return true;
+        if (one.kind === "none") return null;
+        if (!(await hasColumn(table, one.column))) {
+          throw new Error(`The column ${one.column} is not in the table ${table}`);
+        }
+        const column = sql`${from}.${sql.identifier(one.column)}::text`;
+        if (one.kind === "own") return sql`${column} = ${one.userId}`;
+        if (one.groups.length === 0) return null;
+        const groups = sql.join(one.groups.map((group) => sql`${group}`), sql`, `);
+        return sql`${column} in (${groups})`;
+      };
+      // The rows of any of several scopes: their conditions, or-ed; one that reaches all ends it.
+      const wanted = scope.kind === "any" ? scope.of : [scope];
+      const conditions: ReturnType<typeof sql>[] = [];
+      for (const one of wanted) {
+        const found = await condition(one);
+        if (found === true) return run(sql`select count(*) as n from ${from}`);
+        if (found !== null) conditions.push(found);
       }
-      const column = sql`${from}.${sql.identifier(scope.column)}::text`;
-      if (scope.kind === "own") return run(sql`select count(*) as n from ${from} where ${column} = ${scope.userId}`);
-      if (scope.groups.length === 0) return 0;
-      const groups = sql.join(scope.groups.map((group) => sql`${group}`), sql`, `);
-      return run(sql`select count(*) as n from ${from} where ${column} in (${groups})`);
+      if (conditions.length === 0) return 0;
+      return run(sql`select count(*) as n from ${from} where ${sql.join(conditions, sql` or `)}`);
     },
   };
 }

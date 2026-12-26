@@ -1,4 +1,4 @@
-import { type Access, accessSafely, type Scope, type Services } from "./access";
+import { type Access, accessSafely, type GroupRows, type Scope, type Services } from "./access";
 import { ACTIONS, ADMIN_ID, type Action, type Permissions } from "./permissions-file";
 
 /**
@@ -20,7 +20,7 @@ type Answer = "yes" | "no" | "depends";
  */
 export interface RowCounter {
   total(table: string): Promise<number | null>;
-  visible(table: string, scope: Scope): Promise<number | null>;
+  visible(table: string, scope: Scope | { kind: "any"; of: readonly Scope[] }): Promise<number | null>;
 }
 
 /** The part of an answer the console draws for a table (the closed schema of the tool cuts the rest). */
@@ -35,6 +35,9 @@ export interface SimulatedRow {
   scopes?: Partial<Record<Action, "group" | "own">>;
   refused?: Action[];
 }
+
+/** The rows a read reaches: one scope, the rows of any of several, or not known yet. */
+type Reach = Scope | { kind: "any"; of: readonly Scope[] } | "depends";
 
 const answerOf = (access: Access): Answer => (access.allowed ? "yes" : "no");
 
@@ -67,7 +70,7 @@ export async function simulatePermissions(
     const from: Partial<Record<Action, string>> = {};
     const scopes: Partial<Record<Action, "group" | "own">> = {};
     const refused: Action[] = [];
-    let reach: Scope | "depends" = "depends";
+    let reach: Reach = "depends";
     let atMost = false;
     for (const action of ACTIONS) {
       const verdict = file.rules[table]?.[role.id]?.[action];
@@ -146,7 +149,7 @@ export async function simulatePermissions(
 }
 
 /** The rows of a table and the rows a read reaches; `depends` keeps the total and says nothing of the rest. */
-async function countRows(counter: RowCounter, table: string, reach: Scope | "depends", atMost = false) {
+async function countRows(counter: RowCounter, table: string, reach: Reach, atMost = false) {
   const total = await counter.total(table);
   if (total === null) return { count: "too-long" as const, visible: null, total: null };
   if (reach === "depends") return { count: "depends" as const, visible: null, total };
@@ -181,10 +184,17 @@ async function groupReach(services: Services, groupId: string, profileIds: strin
   if (ask === undefined) return undefined;
   try {
     const found = await ask.call(services.scope, { groupId, roleId, profileIds, table, action: "read" });
-    if (found.kind === "members") {
-      return { scope: { kind: "group", column: found.column, groups: found.userIds } as Scope, atMost: true };
+    // The members' own rows are rows whose owner column holds one of them: counted as a group would
+    // be, and said « at most », since a member may own rows the rule gives to nobody else.
+    const asScope = (one: GroupRows): Scope =>
+      one.kind === "members" ? { kind: "group", column: one.column, groups: one.userIds } : one;
+    if (found.kind === "any") {
+      return {
+        scope: { kind: "any", of: found.of.map(asScope) },
+        atMost: found.of.some((one) => one.kind === "members"),
+      };
     }
-    return { scope: found as Scope, atMost: false };
+    return { scope: asScope(found), atMost: found.kind === "members" };
   } catch (error) {
     console.error(`Permissions: Scope could not be asked for the simulation: ${String(error)}`);
     return { scope: { kind: "none" } as Scope, atMost: false };

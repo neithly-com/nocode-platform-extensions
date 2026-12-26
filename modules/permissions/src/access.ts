@@ -7,6 +7,13 @@ export type Scope =
   | { kind: "own"; column: string; userId: string }
   | { kind: "group"; column: string; groups: string[] };
 
+/** The rows the members of a group reach under one rule, as Scope says it for the simulation. */
+export type GroupRows =
+  | { kind: "all" }
+  | { kind: "none" }
+  | { kind: "group"; column: string; groups: string[] }
+  | { kind: "members"; column: string; userIds: string[] };
+
 /** Who granted the right: the role, or the profiles whose grant counted (ADR 0092). */
 export type GrantedBy = { by: "role" } | { by: "profiles"; profileIds: string[] };
 
@@ -63,6 +70,8 @@ export type Services = {
       | { kind: "none" }
       | { kind: "group"; column: string; groups: string[] }
       | { kind: "members"; column: string; userIds: string[] }
+      /** Several profiles with different scopes: the rows of any of them. */
+      | { kind: "any"; of: readonly GroupRows[] }
     >;
     scopeOf(question: {
       userId: string;
