@@ -541,37 +541,52 @@
               ]
             },
             {
-              "type": "picker",
-              "name": "person",
-              "label": {
-                "key": "preview.person"
-              },
-              "placeholder": {
-                "key": "preview.personPlaceholder"
-              },
-              "rows": {
-                "table": "auth_users",
-                "label": "name",
-                "value": "id"
-              }
-            },
-            {
-              "type": "simulate",
-              "title": {
-                "key": "preview.simulation"
-              },
-              "roles": {
-                "document": "permissions.json",
-                "path": "roles",
-                "key": "id",
-                "title": "name"
-              },
-              "personFrom": "person",
-              "roleFrom": {
-                "table": "permissions_user_roles",
-                "user": "user_id",
-                "value": "role_id"
-              }
+              "type": "stack",
+              "direction": "column",
+              "columns": 1,
+              "panel": false,
+              "children": [
+                {
+                  "type": "heading",
+                  "text": {
+                    "key": "preview.simulation"
+                  },
+                  "level": 2
+                },
+                {
+                  "type": "picker",
+                  "name": "person",
+                  "label": {
+                    "key": "preview.person"
+                  },
+                  "placeholder": {
+                    "key": "preview.personPlaceholder"
+                  },
+                  "rows": {
+                    "table": "auth_users",
+                    "label": "name",
+                    "value": "id"
+                  }
+                },
+                {
+                  "type": "simulate",
+                  "title": {
+                    "key": "preview.simulation"
+                  },
+                  "roles": {
+                    "document": "permissions.json",
+                    "path": "roles",
+                    "key": "id",
+                    "title": "name"
+                  },
+                  "personFrom": "person",
+                  "roleFrom": {
+                    "table": "permissions_user_roles",
+                    "user": "user_id",
+                    "value": "role_id"
+                  }
+                }
+              ]
             }
           ]
         },
