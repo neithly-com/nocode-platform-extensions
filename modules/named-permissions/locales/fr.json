@@ -21,18 +21,21 @@
     "hint": {
       "denied": "Refusée par le rôle : aucun profil ne peut l'autoriser",
       "limited": "Demande l'extension Portée ; sans elle la permission refuse"
-    }
+    },
+    "system": "système",
+    "bypasses": "Passe outre toutes les règles"
   },
   "legend": {
     "dotted": "Pointillé : le rôle ou le profil ne dit rien. Un rôle qui dit quelque chose l'emporte sur les profils.",
     "admin": "L'Admin de l'application passe outre toutes les règles, sauf si l'option est retirée dans Permissions.",
-    "scope": "● toutes les lignes · ▲ son groupe · ■ les siennes"
+    "scope": "● toutes les lignes · ▲ son groupe · ■ les siennes",
+    "noTable": "Une permission sans table ne peut pas être limitée à certaines lignes."
   },
   "definitions": {
     "heading": "Permissions",
     "add": "Ajouter une permission",
-    "name": "Nom (orders.cancel)",
-    "table": "Table (vide si aucune)",
+    "name": "Nom",
+    "table": "Table",
     "description": "Ce qu'elle permet"
   }
 }
