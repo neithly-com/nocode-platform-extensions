@@ -1,0 +1,59 @@
+{
+  "plan": 1,
+  "settings": {},
+  "operations": [
+    {
+      "op": "files",
+      "paths": [
+        "src/send-email.node.ts",
+        "src/send.ts",
+        "src/smtp.answer.ts",
+        "src/transport.ts"
+      ]
+    },
+    {
+      "op": "dependency",
+      "catalog": {
+        "nodemailer": "^11.1.0"
+      }
+    },
+    {
+      "op": "env",
+      "name": "SMTP_HOST"
+    },
+    {
+      "op": "env",
+      "name": "SMTP_PORT",
+      "default": "587"
+    },
+    {
+      "op": "env",
+      "name": "SMTP_SECURITY",
+      "default": "starttls"
+    },
+    {
+      "op": "env",
+      "name": "SMTP_USER",
+      "default": ""
+    },
+    {
+      "op": "env",
+      "name": "SMTP_PASSWORD",
+      "secret": true
+    },
+    {
+      "op": "env",
+      "name": "SMTP_FROM"
+    },
+    {
+      "op": "node",
+      "file": "src/send-email.node.ts",
+      "category": "email"
+    },
+    {
+      "op": "answer",
+      "service": "email",
+      "file": "src/smtp.answer.ts"
+    }
+  ]
+}

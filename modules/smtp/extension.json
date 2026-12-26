@@ -1,0 +1,96 @@
+{
+  "manifest": 2,
+  "kind": "module",
+  "id": "neithly-com/smtp",
+  "name": "SMTP",
+  "version": "1.0.0",
+  "description": "Send e-mails through your own SMTP server: for the other extensions, your code and your workflows.",
+  "targets": [
+    "nestjs"
+  ],
+  "settings": {
+    "host": {
+      "type": "string",
+      "label": {
+        "en": "SMTP server",
+        "fr": "SMTP server"
+      },
+      "env": "SMTP_HOST"
+    },
+    "port": {
+      "type": "number",
+      "label": {
+        "en": "SMTP port",
+        "fr": "SMTP port"
+      },
+      "default": 587,
+      "env": "SMTP_PORT"
+    },
+    "security": {
+      "type": "string",
+      "label": {
+        "en": "Encryption: starttls, tls or none",
+        "fr": "Encryption: starttls, tls or none"
+      },
+      "default": "starttls",
+      "env": "SMTP_SECURITY"
+    },
+    "user": {
+      "type": "string",
+      "label": {
+        "en": "User name, if the server asks for one",
+        "fr": "User name, if the server asks for one"
+      },
+      "default": "",
+      "env": "SMTP_USER"
+    },
+    "password": {
+      "type": "secret",
+      "env": "SMTP_PASSWORD",
+      "label": {
+        "en": "Password of that user",
+        "fr": "Mot de passe de ce compte"
+      }
+    },
+    "from": {
+      "type": "string",
+      "label": {
+        "en": "Sender of the e-mails",
+        "fr": "Sender of the e-mails"
+      },
+      "env": "SMTP_FROM"
+    }
+  },
+  "categories": [
+    "email"
+  ],
+  "keywords": [
+    "email",
+    "smtp",
+    "mail"
+  ],
+  "author": "neithly-com",
+  "license": "0BSD",
+  "icon": "assets/icon.png",
+  "repository": "https://github.com/neithly-com/neithly-studio-extensions",
+  "permissions": {
+    "env": [
+      "SMTP_HOST",
+      "SMTP_PORT",
+      "SMTP_SECURITY",
+      "SMTP_USER",
+      "SMTP_PASSWORD",
+      "SMTP_FROM"
+    ],
+    "answers": [
+      "email"
+    ]
+  },
+  "docs": {
+    "readme": "README.md"
+  },
+  "engines": {
+    "neithly-studio": ">=2026.12.28",
+    "plan": "1"
+  }
+}
